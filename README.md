@@ -92,4 +92,4 @@ Si vous préférez supprimer le dossier Paffloat et tout recommencer, **pensez �
 
 --- 
 
-Ce projet n'est en aucun cas affilié, associé, autorisé ou approuvé par Valve ou CSFloat.*
+*Ce projet n'est en aucun cas affilié, associé ou approuvé par Valve ou CSFloat.*
