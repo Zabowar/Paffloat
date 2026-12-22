@@ -1,0 +1,84 @@
+{# Recherche, tri et catégories : partagé par la barre latérale et le panneau mobile. #}
+<div class="sidebar-section">
+  <h3 class="sidebar-title">Recherche</h3>
+  <div class="search-input-wrapper" x-data>
+    <input
+      type="text"
+      x-model="$store.filters.search"
+      x-ref="search"
+      class="search-input"
+      placeholder="Nom de l'objet..."
+      aria-label="Rechercher un objet"
+    />
+    <button
+      type="button"
+      class="search-clear-btn"
+      x-show="$store.filters.search.length > 0"
+      @click="$store.filters.search = ''; $refs.search.focus()"
+      title="Effacer la recherche"
+      aria-label="Effacer la recherche"
+      x-cloak
+    >
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<div class="sidebar-section" x-data="{ open: false }">
+  <h3 class="sidebar-title">Trier par</h3>
+  <div class="custom-dropdown-container" @click.outside="open = false">
+    <button
+      type="button"
+      class="custom-select-btn"
+      @click="open = !open"
+      :class="{ 'is-active': open }"
+    >
+      <span x-text="$store.filters.sortLabels[$store.filters.sort]">Meilleur bénéfice</span>
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        :class="{ 'rotate-180': open }"
+        class="dropdown-icon"
+      >
+        <polyline points="6 9 12 15 18 9"></polyline>
+      </svg>
+    </button>
+    <div class="dropdown-menu" x-show="open" x-transition.opacity.duration.150ms style="display: none">
+      <template x-for="(label, value) in $store.filters.sortLabels" :key="value">
+        <div
+          class="dropdown-item"
+          :class="{ 'selected': $store.filters.sort === value }"
+          @click="$store.filters.sort = value; open = false"
+          x-text="label"
+        ></div>
+      </template>
+    </div>
+  </div>
+</div>
+
+<div class="sidebar-section" x-data>
+  <h3 class="sidebar-title">Catégories</h3>
+  <div class="category-actions">
+    <button type="button" @click="$store.filters.selectAll()" class="btn btn-primary">Toutes</button>
+    <button type="button" @click="$store.filters.categories = []" class="btn btn-danger">Aucunes</button>
+  </div>
+  <div class="checkbox-group">
+    {% for value, label in [
+      ('armes', 'Armes'), ('caisses', 'Caisses'), ('gants', 'Gants'), ('stickers', 'Stickers'),
+      ('porte-cles', 'Porte-clés'), ('kits_musique', 'Kits de musique'), ('agents', 'Agents'),
+      ('ecussons', 'Écussons'), ('pins', 'Pins'), ('autre', 'Autres')
+    ] %}
+    <label class="checkbox-label">
+      <input type="checkbox" x-model="$store.filters.categories" value="{{ value }}" checked />
+      {{ label }}
+    </label>
+    {% endfor %}
+  </div>
+</div>

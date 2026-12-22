@@ -1,0 +1,153 @@
+{# Compte et fenêtre des paramètres. #}
+<div class="user-nav" x-data="{ isSettingsOpen: false }" @keydown.escape.window="isSettingsOpen = false">
+  <div class="user-info">
+    <img src="{{ avatar }}" alt="Avatar" class="avatar" />
+    <span class="hide-on-mobile">{{ pseudo }}</span>
+  </div>
+
+  <button type="button" @click="isSettingsOpen = true" class="btn-icon" title="Paramètres" aria-label="Paramètres">
+    <i class="fa-solid fa-gear"></i>
+  </button>
+
+  <template x-teleport="body">
+    <div x-show="isSettingsOpen" class="modal-overlay" style="display: none" x-transition.opacity>
+      <div class="modal-content" @click.outside="isSettingsOpen = false" x-show="isSettingsOpen" x-transition>
+        <div class="modal-header">
+          <h3 class="modal-title">Paramètres</h3>
+          <button type="button" @click="isSettingsOpen = false" class="btn-close" aria-label="Fermer">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        {# L'état des API n'est demandé qu'à l'ouverture : chaque test consomme du quota CSFloat. #}
+        <div
+          class="modal-body"
+          x-data="{
+            loading: false,
+            statuses: null,
+            async fetchStatuses() {
+              this.loading = true;
+              try {
+                this.statuses = await (await fetch('/api/status')).json();
+              } catch (e) {
+                console.error(e);
+              } finally {
+                this.loading = false;
+              }
+            }
+          }"
+          x-init="$watch('isSettingsOpen', (open) => open && fetchStatuses())"
+        >
+          <div class="settings-section">
+            <h4 class="settings-section-title">Préférences</h4>
+            <div class="settings-row">
+              <span class="settings-hint">Monnaie :</span>
+              <div class="currency-toggle">
+                <button
+                  type="button"
+                  class="toggle-btn"
+                  :class="$store.portfolio.currency === 'EUR' && 'active'"
+                  @click="$store.portfolio.setCurrency('EUR')"
+                >
+                  EUR (€)
+                </button>
+                <button
+                  type="button"
+                  class="toggle-btn"
+                  :class="$store.portfolio.currency === 'USD' && 'active'"
+                  @click="$store.portfolio.setCurrency('USD')"
+                >
+                  USD ($)
+                </button>
+              </div>
+              <span class="settings-hint">1$ = {{ usd_to_eur | round(2) }}€</span>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-row settings-row-spread">
+              <h4 class="settings-section-title">API</h4>
+              <div class="settings-row">
+                <i
+                  class="fa-solid fa-triangle-exclamation settings-hint"
+                  style="cursor: help"
+                  title="Attention : N'utilisez pas ce bouton trop fréquemment. CSFloat limite les estimations détaillées à 200 requêtes par heure, et Steam peut bloquer temporairement votre IP. Le contenu se met à jour automatiquement toutes les 15 minutes."
+                ></i>
+                <button
+                  type="button"
+                  @click="isSettingsOpen = false; window.paffloat.forceRefresh()"
+                  class="btn btn-primary btn-small"
+                >
+                  <i class="fa-solid fa-arrows-rotate"></i>
+                  Actualisation forcée
+                </button>
+              </div>
+            </div>
+            <div class="api-status-list">
+              <template x-if="loading && !statuses">
+                <div style="color: var(--text-secondary); font-size: 0.875rem; padding: 6px 0;">
+                  <i class="fa-solid fa-circle-notch fa-spin"></i> Test des connexions API...
+                </div>
+              </template>
+
+              <template x-if="statuses">
+                <div style="display: flex; flex-direction: column;">
+                  <!-- Steam -->
+                  <div class="api-status-item">
+                    <span class="api-name">Steam Community & Inventaire</span>
+                    <span
+                      class="api-badge"
+                      :class="'badge-' + (statuses.steam ? statuses.steam.status : 'down')"
+                    >
+                      <span class="status-dot"></span>
+                      <span x-text="statuses.steam ? statuses.steam.label : 'Hors service'"></span>
+                    </span>
+                  </div>
+
+                  <!-- CSFloat -->
+                  <div class="api-status-item">
+                    <span class="api-name">CSFloat</span>
+                    <span
+                      class="api-badge"
+                      :class="'badge-' + (statuses.csfloat ? statuses.csfloat.status : 'down')"
+                    >
+                      <span class="status-dot"></span>
+                      <span x-text="statuses.csfloat ? statuses.csfloat.label : 'Hors service'"></span>
+                    </span>
+                  </div>
+
+                  <!-- Frankfurter -->
+                  <div class="api-status-item">
+                    <span class="api-name">Frankfurter</span>
+                    <span
+                      class="api-badge"
+                      :class="'badge-' + (statuses.frankfurter ? statuses.frankfurter.status : 'down')"
+                    >
+                      <span class="status-dot"></span>
+                      <span x-text="statuses.frankfurter ? statuses.frankfurter.label : 'Hors service'"></span>
+                    </span>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <h4 class="settings-section-title">Compte</h4>
+            <div class="settings-row settings-row-spread">
+              <div class="user-info">
+                <img src="{{ avatar }}" alt="Avatar" class="avatar" style="width: 32px; height: 32px" />
+                <span style="font-size: 0.875rem">{{ pseudo }}</span>
+              </div>
+              <form method="post" action="/logout">
+                <button type="submit" class="btn btn-danger btn-small">
+                  <i class="fa-solid fa-right-from-bracket"></i>
+                  Déconnexion
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </template>
+</div>
