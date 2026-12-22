@@ -89,6 +89,7 @@ Si vous préférez supprimer le dossier Paffloat et tout recommencer, **pensez �
 ### Versions
 
 1.1 : Amélioration de la précision du prix de vente estimé et mises à jour mineures de l'interface.
+1.2 : Chargement bien plus rapide, prise en charge des inventaires de plus de 50 objets, estimation des prix plus fiable avec indice de confiance, connexion de plusieurs utilisateurs, filtres sur mobile et corrections de bugs.
 
 --- 
 
